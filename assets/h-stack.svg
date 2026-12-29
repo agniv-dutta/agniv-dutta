@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 56" width="830" height="56" role="img" aria-label="02 — TECH STACK">
+  <rect x="0" y="0" width="830" height="56" rx="14" fill="#14162B"/>
+  <rect x="16" y="20" width="5" height="16" rx="2.5" fill="#FF4470"/>
+  <text x="34" y="36" fill="#FF4470" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700" letter-spacing="1.5">02</text>
+  <text x="72" y="36" fill="#F6F0DE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700" letter-spacing="2">— TECH STACK</text>
+</svg>

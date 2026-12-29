@@ -1,0 +1,80 @@
+{
+  "_comment": "Edit this file to change the tech stack grid, then run `npm run build:stack` (or `npm run build:all`). Add or remove entries in any group's `items` array; each item needs a `name` and may optionally include an `icon`. Supported icon formats: \"devicon:package/variant\" (resolved from node_modules/devicon/icons) or \"simple:siKey\" (resolved from the simple-icons package). Both are embedded INLINE in assets/stack.svg (no network at view time); the smaller of the two brand marks is used where both exist so the SVG stays well under 150KB. Omit `icon` for a text-only tile; no tile is ever left blank.",
+  "groups": [
+    {
+      "label": "LANGUAGES",
+      "items": [
+        { "name": "Python", "icon": "simple:siPython" },
+        { "name": "Java", "icon": "devicon:java/original" },
+        { "name": "TypeScript", "icon": "simple:siTypescript" },
+        { "name": "JavaScript", "icon": "simple:siJavascript" },
+        { "name": "C++", "icon": "simple:siCplusplus" },
+        { "name": "C", "icon": "devicon:c/original" },
+        { "name": "SQL" }
+      ]
+    },
+    {
+      "label": "BACKEND & APIS",
+      "items": [
+        { "name": "FastAPI", "icon": "simple:siFastapi" },
+        { "name": "Flask", "icon": "simple:siFlask" },
+        { "name": "Django", "icon": "simple:siDjango" },
+        { "name": "Node.js", "icon": "simple:siNodedotjs" },
+        { "name": "Express", "icon": "devicon:express/original" },
+        { "name": "REST APIs" }
+      ]
+    },
+    {
+      "label": "FRONTEND",
+      "items": [
+        { "name": "React", "icon": "devicon:react/original" },
+        { "name": "Next.js", "icon": "simple:siNextdotjs" },
+        { "name": "Vite", "icon": "devicon:vite/original" },
+        { "name": "Tailwind CSS", "icon": "simple:siTailwindcss" },
+        { "name": "Streamlit", "icon": "simple:siStreamlit" }
+      ]
+    },
+    {
+      "label": "AI / ML",
+      "items": [
+        { "name": "PyTorch", "icon": "devicon:pytorch/original" },
+        { "name": "scikit-learn", "icon": "simple:siScikitlearn" },
+        { "name": "Hugging Face", "icon": "simple:siHuggingface" },
+        { "name": "LightGBM" },
+        { "name": "XGBoost" },
+        { "name": "SHAP" },
+        { "name": "LLM APIs (Groq, Gemini, AWS Bedrock)" },
+        { "name": "RAG" },
+        { "name": "ChromaDB" },
+        { "name": "FAISS" }
+      ]
+    },
+    {
+      "label": "DATA",
+      "items": [
+        { "name": "PostgreSQL", "icon": "simple:siPostgresql" },
+        { "name": "MySQL", "icon": "devicon:mysql/original" },
+        { "name": "SQLite", "icon": "simple:siSqlite" },
+        { "name": "MongoDB", "icon": "simple:siMongodb" },
+        { "name": "DuckDB", "icon": "devicon:duckdb/original" },
+        { "name": "Supabase", "icon": "simple:siSupabase" },
+        { "name": "Pandas", "icon": "simple:siPandas" }
+      ]
+    },
+    {
+      "label": "CLOUD & DEVOPS",
+      "items": [
+        { "name": "Docker", "icon": "simple:siDocker" },
+        { "name": "Git", "icon": "simple:siGit" },
+        { "name": "GitHub Actions", "icon": "simple:siGithubactions" },
+        { "name": "AWS", "icon": "devicon:amazonwebservices/original" },
+        { "name": "GCP", "icon": "devicon:googlecloud/original" },
+        { "name": "Azure", "icon": "devicon:azure/original" },
+        { "name": "Terraform", "icon": "simple:siTerraform" },
+        { "name": "Vercel", "icon": "simple:siVercel" },
+        { "name": "pytest", "icon": "simple:siPytest" },
+        { "name": "Linux", "icon": "simple:siLinux" }
+      ]
+    }
+  ]
+}

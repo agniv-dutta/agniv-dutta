@@ -1,0 +1,254 @@
+#!/usr/bin/env python3
+"""Generate self-hosted GitHub profile stat SVGs (Python 3.11, standard library only).
+
+Usage:
+    GH_TOKEN=<token> GH_USER=agniv-dutta python tools/profile_stats.py
+
+Optional: GH_API overrides https://api.github.com for local testing.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import html
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+GH_TOKEN = os.environ.get("GH_TOKEN", "")
+GH_USER = os.environ.get("GH_USER", "agniv-dutta")
+API = os.environ.get("GH_API", "https://api.github.com").rstrip("/")
+ASSETS = Path(__file__).resolve().parent.parent / "assets"
+
+# Edit this list to remove languages that distort the byte distribution
+# (e.g. notebooks inflate byte counts with embedded outputs).
+EXCLUDE_LANGUAGES = ["Jupyter Notebook"]
+
+SANS = "Segoe UI, Helvetica, Arial, sans-serif"
+MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+PALETTE = ["#FF4470", "#F6F0DE", "#8FA24B", "#2E9BFF", "#C4501F", "#A48BFF"]
+INDIGO = "#4B2FE0"
+NAVY = "#14162B"
+CREAM = "#F6F0DE"
+CORAL = "#FF4470"
+
+MAX_ATTEMPTS = 3  # initial request + 2 retries
+
+
+class ApiError(Exception):
+    pass
+
+
+def request_json(url: str, payload: dict | None = None) -> dict | list:
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "agniv-dutta-profile-stats/1.0",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    if GH_TOKEN:
+        headers["Authorization"] = f"Bearer {GH_TOKEN}"
+    body = None
+    if payload is not None:
+        headers["Content-Type"] = "application/json"
+        body = json.dumps(payload).encode("utf-8")
+
+    last_error: Exception | None = None
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            req = urllib.request.Request(url, data=body, headers=headers, method="POST" if body else "GET")
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                return json.load(resp)
+        except urllib.error.HTTPError as exc:
+            last_error = exc
+            remaining = exc.headers.get("X-RateLimit-Remaining")
+            if exc.code in (403, 429) and (remaining == "0" or exc.headers.get("Retry-After")):
+                print(f"warning: API rate limit on {url} (attempt {attempt}/{MAX_ATTEMPTS})", file=sys.stderr)
+            elif exc.code in (401, 403, 404, 422):
+                raise ApiError(f"{url} returned HTTP {exc.code}") from exc
+            else:
+                print(f"warning: {url} returned HTTP {exc.code} (attempt {attempt}/{MAX_ATTEMPTS})", file=sys.stderr)
+            if attempt < MAX_ATTEMPTS:
+                time.sleep(2 * attempt)
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
+            last_error = exc
+            print(f"warning: {url} failed: {exc} (attempt {attempt}/{MAX_ATTEMPTS})", file=sys.stderr)
+            if attempt < MAX_ATTEMPTS:
+                time.sleep(2 * attempt)
+    raise ApiError(f"{url} failed after {MAX_ATTEMPTS} attempts: {last_error}")
+
+
+def fetch_contributions() -> int | None:
+    """Return last-12-months totalContributions, or None if GraphQL is unavailable."""
+    now = dt.datetime.now(dt.timezone.utc)
+    query = """
+    query ($login: String!, $from: DateTime!, $to: DateTime!) {
+      user(login: $login) {
+        contributionsCollection(from: $from, to: $to) {
+          contributionCalendar { totalContributions }
+        }
+      }
+    }
+    """
+    variables = {
+        "login": GH_USER,
+        "from": (now - dt.timedelta(days=365)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "to": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+    try:
+        result = request_json(f"{API}/graphql", {"query": query, "variables": variables})
+    except ApiError as exc:
+        print(f"warning: GraphQL contributions unavailable ({exc}); showing '—'", file=sys.stderr)
+        return None
+    if not isinstance(result, dict) or result.get("errors"):
+        print(f"warning: GraphQL contributions unavailable ({result.get('errors')}); showing '—'", file=sys.stderr)
+        return None
+    try:
+        return int(result["data"]["user"]["contributionsCollection"]["contributionCalendar"]["totalContributions"])
+    except (KeyError, TypeError, ValueError):
+        print("warning: could not read totalContributions from GraphQL response; showing '—'", file=sys.stderr)
+        return None
+
+
+def collect_data() -> tuple[int, int, int, int | None, list[tuple[str, int]], dt.date]:
+    login = urllib.parse.quote(GH_USER, safe="")
+    user = request_json(f"{API}/users/{login}")
+    followers = int(user["followers"])
+
+    owned = []
+    page = 1
+    while True:
+        batch = request_json(f"{API}/users/{login}/repos?per_page=100&type=owner&page={page}")
+        if not isinstance(batch, list):
+            raise ApiError("unexpected /repos response")
+        owned.extend(batch)
+        if len(batch) < 100:
+            break
+        page += 1
+
+    # Keep PUBLIC, NON-FORK repos only.
+    repos = [r for r in owned if not r.get("private") and not r.get("fork")]
+    public_repos = len(repos)
+    stars = sum(int(r.get("stargazers_count", 0)) for r in repos)
+
+    totals: dict[str, int] = {}
+    for repo in repos:
+        name = urllib.parse.quote(repo["name"], safe="")
+        languages = request_json(f"{API}/repos/{login}/{name}/languages")
+        if not isinstance(languages, dict):
+            continue
+        for language, byte_count in languages.items():
+            if language in EXCLUDE_LANGUAGES:
+                continue
+            totals[language] = totals.get(language, 0) + int(byte_count)
+
+    top = sorted(totals.items(), key=lambda kv: kv[1], reverse=True)[:6]
+    contributions = fetch_contributions()
+    return public_repos, stars, followers, contributions, top, dt.date.today()
+
+
+def render_stats(public_repos: int, stars: int, followers: int, contributions: int | None, updated: dt.date) -> str:
+    metrics = [
+        (str(public_repos), "PUBLIC REPOS", ""),
+        (str(stars), "STARS EARNED", ""),
+        (str(followers), "FOLLOWERS", ""),
+        ("—" if contributions is None else str(contributions), "CONTRIBUTIONS", "(LAST 12 MONTHS)"),
+    ]
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 190" width="830" height="190" role="img" aria-label="GitHub stats for {html.escape(GH_USER)}">',
+        f'  <rect width="830" height="190" fill="{INDIGO}"/>',
+    ]
+    col_w = 194
+    for i, (value, label, sub) in enumerate(metrics):
+        x = 26 + i * col_w
+        parts.append(
+            f'  <text x="{x}" y="94" fill="{CREAM}" font-family="{SANS}" font-size="46" font-weight="700">{html.escape(value)}</text>'
+        )
+        # Ink Navy chip boosts Coral label contrast from 2.27:1 to 5.35:1.
+        parts.append(
+            f'  <rect x="{x - 6}" y="108" width="176" height="44" rx="6" fill="{NAVY}"/>'
+        )
+        parts.append(
+            f'  <text x="{x}" y="126" fill="{CORAL}" font-family="{MONO}" font-size="11" font-weight="700" letter-spacing="0.8">{html.escape(label)}</text>'
+        )
+        if sub:
+            parts.append(
+                f'  <text x="{x}" y="142" fill="{CORAL}" font-family="{MONO}" font-size="9.5" letter-spacing="0.6">{html.escape(sub)}</text>'
+            )
+    parts.append(
+        f'  <text x="804" y="176" text-anchor="end" fill="{CREAM}" fill-opacity="0.78" font-family="{MONO}" font-size="10">UPDATED {updated.isoformat()}</text>'
+    )
+    parts.append("</svg>")
+    return "\n".join(parts) + "\n"
+
+
+def render_languages(top: list[tuple[str, int]]) -> str:
+    total = sum(bytes_count for _, bytes_count in top)
+    bar_x, bar_y, bar_w, bar_h = 28, 58, 774, 28
+    parts = [
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 190" width="830" height="190" role="img" aria-label="Most used languages">',
+        f'  <rect width="830" height="190" fill="{NAVY}"/>',
+        f'  <rect x="28" y="18" width="6" height="16" rx="3" fill="{CORAL}"/>',
+        f'  <text x="42" y="31" fill="{CREAM}" font-family="{MONO}" font-size="14" font-weight="700" letter-spacing="1.4">MOST USED LANGUAGES</text>',
+    ]
+    if total > 0:
+        parts.append(f'  <clipPath id="bar-clip"><rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" rx="7"/></clipPath>')
+        parts.append('  <g clip-path="url(#bar-clip)">')
+        offset = bar_x
+        pcts = []
+        for i, (_, byte_count) in enumerate(top):
+            pct = 100.0 * byte_count / total
+            pcts.append(pct)
+            width = bar_w if i == len(top) - 1 else bar_w * byte_count / total
+            parts.append(f'    <rect x="{offset:.2f}" y="{bar_y}" width="{width:.2f}" height="{bar_h}" fill="{PALETTE[i]}"/>')
+            offset += width
+        parts.append("  </g>")
+        for i, (language, _) in enumerate(top):
+            col, row = i % 3, i // 3
+            lx = bar_x + col * 260
+            ly = 116 + row * 38
+            parts.append(f'  <rect x="{lx}" y="{ly - 11}" width="12" height="12" rx="3" fill="{PALETTE[i]}"/>')
+            parts.append(
+                f'  <text x="{lx + 20}" y="{ly}" fill="{CREAM}" font-family="{MONO}" font-size="12" font-weight="700">{html.escape(language)}</text>'
+            )
+            parts.append(
+                f'  <text x="{lx + 20}" y="{ly + 16}" fill="{CORAL}" font-family="{MONO}" font-size="10">{pcts[i]:.1f}%</text>'
+            )
+    else:
+        parts.append(f'  <rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" rx="7" fill="{NAVY}" stroke="{CORAL}" stroke-opacity="0.4"/>')
+        parts.append(f'  <text x="{bar_x + 12}" y="132" fill="{CREAM}" font-family="{MONO}" font-size="12">—</text>')
+    parts.append("</svg>")
+    return "\n".join(parts) + "\n"
+
+
+def atomic_write(path: Path, content: str) -> None:
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(content, encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def main() -> int:
+    try:
+        public_repos, stars, followers, contributions, top, updated = collect_data()
+    except ApiError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+    stats_svg = render_stats(public_repos, stars, followers, contributions, updated)
+    languages_svg = render_languages(top)
+    ASSETS.mkdir(parents=True, exist_ok=True)
+    atomic_write(ASSETS / "stats.svg", stats_svg)
+    atomic_write(ASSETS / "languages.svg", languages_svg)
+
+    print(f"public repos: {public_repos}, stars: {stars}, followers: {followers}, contributions: {contributions if contributions is not None else '—'}")
+    print("languages:", ", ".join(f"{name} {100 * b / sum(x for _, x in top):.1f}%" for name, b in top) if top else "—")
+    print(f"updated: {updated.isoformat()}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
