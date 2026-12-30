@@ -4,16 +4,16 @@
   <text x="42" y="31" fill="#F6F0DE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700" letter-spacing="1.4">MOST USED LANGUAGES</text>
   <clipPath id="bar-clip"><rect x="28" y="58" width="774" height="28" rx="7"/></clipPath>
   <g clip-path="url(#bar-clip)">
-    <rect x="28.00" y="58" width="325.63" height="28" fill="#FF4470"/>
-    <rect x="353.63" y="58" width="204.39" height="28" fill="#F6F0DE"/>
-    <rect x="558.02" y="58" width="164.46" height="28" fill="#8FA24B"/>
-    <rect x="722.48" y="58" width="61.81" height="28" fill="#2E9BFF"/>
-    <rect x="784.29" y="58" width="17.19" height="28" fill="#C4501F"/>
+    <rect x="28.00" y="58" width="325.39" height="28" fill="#FF4470"/>
+    <rect x="353.39" y="58" width="204.53" height="28" fill="#F6F0DE"/>
+    <rect x="557.92" y="58" width="164.35" height="28" fill="#8FA24B"/>
+    <rect x="722.27" y="58" width="62.03" height="28" fill="#2E9BFF"/>
+    <rect x="784.30" y="58" width="17.18" height="28" fill="#C4501F"/>
     <rect x="801.48" y="58" width="774.00" height="28" fill="#A48BFF"/>
   </g>
   <rect x="28" y="105" width="12" height="12" rx="3" fill="#FF4470"/>
   <text x="48" y="116" fill="#F6F0DE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">HTML</text>
-  <text x="48" y="132" fill="#FF4470" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">42.1%</text>
+  <text x="48" y="132" fill="#FF4470" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">42.0%</text>
   <rect x="288" y="105" width="12" height="12" rx="3" fill="#F6F0DE"/>
   <text x="308" y="116" fill="#F6F0DE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">Python</text>
   <text x="308" y="132" fill="#FF4470" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">26.4%</text>
