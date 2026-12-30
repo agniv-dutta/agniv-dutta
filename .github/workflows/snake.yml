@@ -4,12 +4,16 @@ on:
   schedule:
     - cron: "23 3 * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/snake.yml"
 
 permissions:
   contents: write
 
 concurrency:
-  group: contribution-snake
+  group: profile-assets
   cancel-in-progress: false
 
 jobs:
@@ -20,56 +24,55 @@ jobs:
 
       # Platane/snk@v3.5.0 — svg-only action (see README.md / svg-only/action.yml).
       # color_dots: 0 contributions -> 4 increasing levels (Ink Navy -> Hot Coral).
-      - name: Generate contribution snake SVGs
+      - name: Generate contribution snake SVG
         uses: Platane/snk/svg-only@v3
         with:
           github_user_name: agniv-dutta
           github_token: ${{ secrets.GITHUB_TOKEN }}
           outputs: |
-            dist/github-contribution-grid-snake.svg?color_dots=#14162B,#4B2FE0,#8E2E8A,#C93870,#FF4470&color_snake=#F6F0DE&color_dot_border=#F6F0DE22
-            dist/github-contribution-grid-snake-dark.svg?color_dots=#14162B,#3A2759,#7D2C78,#C4366B,#FF4470&color_snake=#F6F0DE&color_dot_border=#F6F0DE14
+            dist/snake.svg?color_dots=#14162B,#4B2FE0,#8E2E8A,#C93870,#FF4470&color_snake=#F6F0DE&color_dot_border=#F6F0DE22
 
       # snk leaves the area between dots transparent; add an opaque background
-      # so the cards look right on both GitHub light and dark themes.
-      - name: Add opaque backgrounds
+      # so the card looks right on both GitHub light and dark themes.
+      - name: Add opaque background
         run: |
           python3 - <<'PY'
           import re
           from pathlib import Path
 
-          for name, bg in (
-              ("github-contribution-grid-snake.svg", "#14162B"),
-              ("github-contribution-grid-snake-dark.svg", "#0B0B0C"),
-          ):
-              path = Path("dist") / name
-              svg = path.read_text(encoding="utf-8")
-              opening = re.search(r"<svg\b[^>]*>", svg)
-              if not opening:
-                  raise SystemExit(f"no <svg> tag in {path}")
-              viewbox = re.search(r'viewBox="([^"]+)"', opening.group(0))
-              if not viewbox:
-                  raise SystemExit(f"no viewBox in {path}")
-              x, y, w, h = viewbox.group(1).split()
-              rect = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{bg}"/>'
-              path.write_text(svg[:opening.end()] + rect + svg[opening.end():], encoding="utf-8")
+          path = Path("dist/snake.svg")
+          svg = path.read_text(encoding="utf-8")
+          opening = re.search(r"<svg\b[^>]*>", svg)
+          if not opening:
+              raise SystemExit(f"no <svg> tag in {path}")
+          viewbox = re.search(r'viewBox="([^"]+)"', opening.group(0))
+          if not viewbox:
+              raise SystemExit(f"no viewBox in {path}")
+          x, y, w, h = viewbox.group(1).split()
+          rect = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#14162B"/>'
+          path.write_text(svg[:opening.end()] + rect + svg[opening.end():], encoding="utf-8")
           PY
 
-      - name: Publish to output branch
+      - name: Commit assets/snake.svg
         run: |
+          if [ "$(git rev-parse --abbrev-ref HEAD)" = "HEAD" ]; then
+            git checkout -B main
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin output || true
-          if git show-ref --verify --quiet refs/remotes/origin/output; then
-            git checkout -B output origin/output
-          else
-            git checkout --orphan output
-            git rm -rf . >/dev/null 2>&1 || true
-          fi
-          cp dist/github-contribution-grid-snake.svg dist/github-contribution-grid-snake-dark.svg .
-          git add github-contribution-grid-snake.svg github-contribution-grid-snake-dark.svg
+          cp dist/snake.svg assets/snake.svg
+          git add assets/snake.svg
           if git diff --cached --quiet; then
             echo "No snake changes to commit."
             exit 0
           fi
           git commit -m "chore: refresh contribution snake [skip ci]"
-          git push origin output
+          for attempt in 1 2 3; do
+            if git pull --rebase origin main && git push origin main; then
+              exit 0
+            fi
+            echo "pull/push attempt ${attempt}/3 failed; retrying"
+            sleep $((attempt * 3))
+          done
+          echo "Failed to push after 3 attempts" >&2
+          exit 1

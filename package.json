@@ -8,7 +8,8 @@
     "build:banner": "node tools/build-banner.mjs",
     "build:headers": "node tools/build-headers.mjs",
     "build:stack": "node tools/build-stack.mjs",
-    "build:all": "npm run build:banner && npm run build:headers && npm run build:stack"
+    "build:cards": "node tools/build-cards.mjs",
+    "build:all": "npm run build:banner && npm run build:headers && npm run build:stack && npm run build:cards"
   },
   "devDependencies": {
     "devicon": "^2.18.0",

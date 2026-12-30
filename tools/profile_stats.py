@@ -25,9 +25,9 @@ GH_USER = os.environ.get("GH_USER", "agniv-dutta")
 API = os.environ.get("GH_API", "https://api.github.com").rstrip("/")
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 
-# Edit this list to remove languages that distort the byte distribution
-# (e.g. notebooks inflate byte counts with embedded outputs).
-EXCLUDE_LANGUAGES = ["Jupyter Notebook"]
+# Markup, styling and config files are not programming languages and distort
+# the distribution for an AI/ML profile; notebooks embed large outputs.
+EXCLUDE_LANGUAGES = ["Jupyter Notebook", "HTML", "CSS", "SCSS", "Dockerfile", "Shell", "Makefile"]
 
 SANS = "Segoe UI, Helvetica, Arial, sans-serif"
 MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
@@ -133,7 +133,9 @@ def collect_data() -> tuple[int, int, int, int | None, list[tuple[str, int]], dt
     # Keep PUBLIC, NON-FORK repos only.
     repos = [r for r in owned if not r.get("private") and not r.get("fork")]
     public_repos = len(repos)
-    stars = sum(int(r.get("stargazers_count", 0)) for r in repos)
+    # LIVE DEMOS = public, non-fork repos with a non-empty GitHub "homepage"
+    # (Website) field. Only repos whose About -> Website is filled in count.
+    live_demos = sum(1 for r in repos if (r.get("homepage") or "").strip())
 
     totals: dict[str, int] = {}
     for repo in repos:
@@ -148,39 +150,44 @@ def collect_data() -> tuple[int, int, int, int | None, list[tuple[str, int]], dt
 
     top = sorted(totals.items(), key=lambda kv: kv[1], reverse=True)[:6]
     contributions = fetch_contributions()
-    return public_repos, stars, followers, contributions, top, dt.date.today()
+    return public_repos, live_demos, followers, contributions, top, dt.date.today()
 
 
-def render_stats(public_repos: int, stars: int, followers: int, contributions: int | None, updated: dt.date) -> str:
+def render_stats(public_repos: int, live_demos: int, followers: int, contributions: int | None, updated: dt.date) -> str:
+    # Cards are authored at their README display size (407x190 at width="49%").
     metrics = [
         (str(public_repos), "PUBLIC REPOS", ""),
-        (str(stars), "STARS EARNED", ""),
+        (str(live_demos), "LIVE DEMOS", ""),
         (str(followers), "FOLLOWERS", ""),
         ("—" if contributions is None else str(contributions), "CONTRIBUTIONS", "(LAST 12 MONTHS)"),
     ]
     parts = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 190" width="830" height="190" role="img" aria-label="GitHub stats for {html.escape(GH_USER)}">',
-        f'  <rect width="830" height="190" fill="{INDIGO}"/>',
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 407 190" width="407" height="190" role="img" aria-label="GitHub stats for {html.escape(GH_USER)}">',
+        f'  <rect width="407" height="190" fill="{INDIGO}"/>',
     ]
-    col_w = 194
+    col_x = (16, 211)
+    row_y = (12, 90)
+    chip_w = 180
     for i, (value, label, sub) in enumerate(metrics):
-        x = 26 + i * col_w
+        x = col_x[i % 2]
+        y = row_y[i // 2]
         parts.append(
-            f'  <text x="{x}" y="94" fill="{CREAM}" font-family="{SANS}" font-size="46" font-weight="700">{html.escape(value)}</text>'
+            f'  <text x="{x}" y="{y + 42}" fill="{CREAM}" font-family="{SANS}" font-size="40" font-weight="700">{html.escape(value)}</text>'
         )
         # Ink Navy chip boosts Coral label contrast from 2.27:1 to 5.35:1.
+        chip_h = 22 if not sub else 34
         parts.append(
-            f'  <rect x="{x - 6}" y="108" width="176" height="44" rx="6" fill="{NAVY}"/>'
+            f'  <rect x="{x - 4}" y="{y + 48}" width="{chip_w}" height="{chip_h}" rx="5" fill="{NAVY}"/>'
         )
         parts.append(
-            f'  <text x="{x}" y="126" fill="{CORAL}" font-family="{MONO}" font-size="11" font-weight="700" letter-spacing="0.8">{html.escape(label)}</text>'
+            f'  <text x="{x + 2}" y="{y + 63}" fill="{CORAL}" font-family="{MONO}" font-size="11" font-weight="700" letter-spacing="0.88">{html.escape(label)}</text>'
         )
         if sub:
             parts.append(
-                f'  <text x="{x}" y="142" fill="{CORAL}" font-family="{MONO}" font-size="9.5" letter-spacing="0.6">{html.escape(sub)}</text>'
+                f'  <text x="{x + 2}" y="{y + 76}" fill="{CORAL}" font-family="{MONO}" font-size="9.5" letter-spacing="0.6">{html.escape(sub)}</text>'
             )
     parts.append(
-        f'  <text x="804" y="176" text-anchor="end" fill="{CREAM}" fill-opacity="0.78" font-family="{MONO}" font-size="10">UPDATED {updated.isoformat()}</text>'
+        f'  <text x="391" y="183" text-anchor="end" fill="{CREAM}" font-family="{MONO}" font-size="10">UPDATED {updated.isoformat()}</text>'
     )
     parts.append("</svg>")
     return "\n".join(parts) + "\n"
@@ -188,39 +195,42 @@ def render_stats(public_repos: int, stars: int, followers: int, contributions: i
 
 def render_languages(top: list[tuple[str, int]]) -> str:
     total = sum(bytes_count for _, bytes_count in top)
-    bar_x, bar_y, bar_w, bar_h = 28, 58, 774, 28
+    bar_x, bar_y, bar_w, bar_h = 18, 34, 371, 22
     parts = [
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 190" width="830" height="190" role="img" aria-label="Most used languages">',
-        f'  <rect width="830" height="190" fill="{NAVY}"/>',
-        f'  <rect x="28" y="18" width="6" height="16" rx="3" fill="{CORAL}"/>',
-        f'  <text x="42" y="31" fill="{CREAM}" font-family="{MONO}" font-size="14" font-weight="700" letter-spacing="1.4">MOST USED LANGUAGES</text>',
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 407 190" width="407" height="190" role="img" aria-label="Most used languages">',
+        f'  <rect width="407" height="190" fill="{NAVY}"/>',
+        f'  <rect x="{bar_x}" y="12" width="5" height="13" rx="2" fill="{CORAL}"/>',
+        f'  <text x="{bar_x + 12}" y="23" fill="{CREAM}" font-family="{MONO}" font-size="11" font-weight="700" letter-spacing="0.88">MOST USED LANGUAGES</text>',
     ]
     if total > 0:
-        parts.append(f'  <clipPath id="bar-clip"><rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" rx="7"/></clipPath>')
+        parts.append(f'  <clipPath id="bar-clip"><rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" rx="6"/></clipPath>')
         parts.append('  <g clip-path="url(#bar-clip)">')
         offset = bar_x
         pcts = []
         for i, (_, byte_count) in enumerate(top):
             pct = 100.0 * byte_count / total
             pcts.append(pct)
-            width = bar_w if i == len(top) - 1 else bar_w * byte_count / total
+            width = (bar_x + bar_w - offset) if i == len(top) - 1 else bar_w * byte_count / total
             parts.append(f'    <rect x="{offset:.2f}" y="{bar_y}" width="{width:.2f}" height="{bar_h}" fill="{PALETTE[i]}"/>')
             offset += width
         parts.append("  </g>")
+        # Exact footnote wrapped to two lines so it stays inside 371px at 10px.
+        parts.append(f'  <text x="{bar_x}" y="71" fill="{CREAM}" font-family="{MONO}" font-size="10">By code bytes in public, non-fork repos.</text>')
+        parts.append(f'  <text x="{bar_x}" y="85" fill="{CREAM}" font-family="{MONO}" font-size="10">Excludes HTML/CSS/notebooks/config.</text>')
         for i, (language, _) in enumerate(top):
-            col, row = i % 3, i // 3
-            lx = bar_x + col * 260
-            ly = 116 + row * 38
-            parts.append(f'  <rect x="{lx}" y="{ly - 11}" width="12" height="12" rx="3" fill="{PALETTE[i]}"/>')
+            col, row = i % 2, i // 2
+            lx = bar_x + col * 190
+            ly = 112 + row * 24
+            parts.append(f'  <rect x="{lx}" y="{ly - 9}" width="10" height="10" rx="2" fill="{PALETTE[i]}"/>')
             parts.append(
-                f'  <text x="{lx + 20}" y="{ly}" fill="{CREAM}" font-family="{MONO}" font-size="12" font-weight="700">{html.escape(language)}</text>'
+                f'  <text x="{lx + 16}" y="{ly}" fill="{CREAM}" font-family="{MONO}" font-size="12" font-weight="700">{html.escape(language)}</text>'
             )
             parts.append(
-                f'  <text x="{lx + 20}" y="{ly + 16}" fill="{CORAL}" font-family="{MONO}" font-size="10">{pcts[i]:.1f}%</text>'
+                f'  <text x="{lx + 120}" y="{ly}" fill="{CORAL}" font-family="{MONO}" font-size="12">{pcts[i]:.1f}%</text>'
             )
     else:
-        parts.append(f'  <rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" rx="7" fill="{NAVY}" stroke="{CORAL}" stroke-opacity="0.4"/>')
-        parts.append(f'  <text x="{bar_x + 12}" y="132" fill="{CREAM}" font-family="{MONO}" font-size="12">—</text>')
+        parts.append(f'  <rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" rx="6" fill="{NAVY}" stroke="{CORAL}" stroke-opacity="0.4"/>')
+        parts.append(f'  <text x="{bar_x + 12}" y="94" fill="{CREAM}" font-family="{MONO}" font-size="12">—</text>')
     parts.append("</svg>")
     return "\n".join(parts) + "\n"
 
@@ -233,18 +243,18 @@ def atomic_write(path: Path, content: str) -> None:
 
 def main() -> int:
     try:
-        public_repos, stars, followers, contributions, top, updated = collect_data()
+        public_repos, live_demos, followers, contributions, top, updated = collect_data()
     except ApiError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 
-    stats_svg = render_stats(public_repos, stars, followers, contributions, updated)
+    stats_svg = render_stats(public_repos, live_demos, followers, contributions, updated)
     languages_svg = render_languages(top)
     ASSETS.mkdir(parents=True, exist_ok=True)
     atomic_write(ASSETS / "stats.svg", stats_svg)
     atomic_write(ASSETS / "languages.svg", languages_svg)
 
-    print(f"public repos: {public_repos}, stars: {stars}, followers: {followers}, contributions: {contributions if contributions is not None else '—'}")
+    print(f"public repos: {public_repos}, live demos: {live_demos}, followers: {followers}, contributions: {contributions if contributions is not None else '—'}")
     print("languages:", ", ".join(f"{name} {100 * b / sum(x for _, x in top):.1f}%" for name, b in top) if top else "—")
     print(f"updated: {updated.isoformat()}")
     return 0

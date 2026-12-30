@@ -1,5 +1,5 @@
 {
-  "_comment": "Edit this file to change the tech stack grid, then run `npm run build:stack` (or `npm run build:all`). Add or remove entries in any group's `items` array; each item needs a `name` and may optionally include an `icon`. Supported icon formats: \"devicon:package/variant\" (resolved from node_modules/devicon/icons) or \"simple:siKey\" (resolved from the simple-icons package). Both are embedded INLINE in assets/stack.svg (no network at view time); the smaller of the two brand marks is used where both exist so the SVG stays well under 150KB. Omit `icon` for a text-only tile; no tile is ever left blank.",
+  "_comment": "Edit this file to change the tech stack grid, then run `npm run build:stack` (or `npm run build:all`). Add or remove entries in any group's `items` array; each item needs a `name` and may optionally include an `icon`. Supported icon formats: \"devicon:package/variant\" (resolved from node_modules/devicon/icons) or \"simple:siKey\" (resolved from the simple-icons package). Both are embedded INLINE in assets/stack.svg (no network at view time); the smaller of the two brand marks is used where both exist so the SVG stays well under 150KB. Omit `icon` for a branded monogram tile (see MONOGRAMS in tools/build-stack.mjs); no tile is ever left blank.",
   "groups": [
     {
       "label": "LANGUAGES",
@@ -43,7 +43,9 @@
         { "name": "LightGBM" },
         { "name": "XGBoost" },
         { "name": "SHAP" },
-        { "name": "LLM APIs (Groq, Gemini, AWS Bedrock)" },
+        { "name": "Groq" },
+        { "name": "Gemini", "icon": "simple:siGooglegemini" },
+        { "name": "AWS Bedrock" },
         { "name": "RAG" },
         { "name": "ChromaDB" },
         { "name": "FAISS" }

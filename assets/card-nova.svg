@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 230" width="390" height="230" role="img" aria-label="NOVA — SOFTWARE ENGINEERING">
+  <rect width="390" height="230" fill="#14162B"/>
+  <rect x="0.5" y="0.5" width="389" height="229" fill="none" stroke="#4B2FE0" stroke-width="1"/>
+  <rect x="18" y="16" width="168" height="22" rx="5" fill="#C4501F"/>
+  <text x="28" y="31" fill="#FFFFFF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" letter-spacing="0.8">SOFTWARE ENGINEERING</text>
+  <rect x="338" y="25" width="34" height="4" rx="2" fill="#FF4470"/>
+  <text x="18" y="68" fill="#F6F0DE" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" font-weight="700">NOVA</text>
+  <text x="18" y="95" fill="#F6F0DE" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">Workforce risk intelligence platform with</text>
+  <text x="18" y="113" fill="#F6F0DE" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">explainable scoring, role-based access</text>
+  <text x="18" y="131" fill="#F6F0DE" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">control, Supabase persistence, Docker and</text>
+  <text x="18" y="149" fill="#F6F0DE" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">GitHub Actions CI.</text>
+  <rect x="18" y="204" width="34" height="4" rx="2" fill="#FF4470"/>
+</svg>

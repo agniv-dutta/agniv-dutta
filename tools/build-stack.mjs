@@ -26,6 +26,20 @@ const C = {
   coral: '#FF4470',
 };
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+const INDIGO = '#4B2FE0';
+const MONOGRAMS = {
+  LightGBM: 'LGBM',
+  XGBoost: 'XGB',
+  SHAP: 'SHAP',
+  RAG: 'RAG',
+  ChromaDB: 'CHR',
+  FAISS: 'FAISS',
+  SQL: 'SQL',
+  'REST APIs': 'REST',
+  Groq: 'GROQ',
+  'AWS Bedrock': 'BDRK',
+  pytest: 'PYT',
+};
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function wrap(text, maxChars, maxLines = 3) {
@@ -104,23 +118,25 @@ for (const group of stack.groups) {
     const ty = y + HEADER_H + row * (TILE_H + GAP_Y);
     const cx = tx + TILE_W / 2;
     const logo = inlineIcon(item.icon, cx - LOGO / 2, ty + 10);
+    const monogram = item.monogram ?? MONOGRAMS[item.name];
     parts.push(`  <rect x="${tx}" y="${ty}" width="${TILE_W}" height="${TILE_H}" rx="10" fill="${C.cream}"/>`);
     if (logo) {
       parts.push(`  ${logo}`);
-      const lines = wrap(item.name, 14);
-      const baseY = ty + 68 + (3 - lines.length) * 6;
-      lines.forEach((line, li) => {
-        parts.push(`  <text x="${cx}" y="${baseY + li * 12}" text-anchor="middle" fill="${C.navy}" font-family="${MONO}" font-size="10.5" font-weight="700">${esc(line)}</text>`);
-      });
+    } else if (monogram) {
+      // Branded monogram badge for items with no devicon/simple-icons mark.
+      const badgeSize = 44;
+      const badgeY = ty + 8;
+      const badgeFont = monogram.length >= 5 ? 10 : 11;
+      parts.push(`  <rect x="${cx - badgeSize / 2}" y="${badgeY}" width="${badgeSize}" height="${badgeSize}" rx="8" fill="${INDIGO}"/>`);
+      parts.push(`  <text x="${cx}" y="${badgeY + 28}" text-anchor="middle" fill="${C.cream}" font-family="${MONO}" font-size="${badgeFont}" font-weight="700" letter-spacing="0.3">${esc(monogram)}</text>`);
     } else {
-      parts.push(`  <rect x="${tx + 5}" y="${ty + 5}" width="${TILE_W - 10}" height="${TILE_H - 10}" rx="7" fill="none" stroke="${C.navy}" stroke-opacity="0.22" stroke-dasharray="3 3"/>`);
-      parts.push(`  <rect x="${cx - 9}" y="${ty + 16}" width="18" height="3" rx="1.5" fill="${C.coral}"/>`);
-      const lines = wrap(item.name, 14);
-      const baseY = ty + 56 - (lines.length - 1) * 7;
-      lines.forEach((line, li) => {
-        parts.push(`  <text x="${cx}" y="${baseY + li * 14}" text-anchor="middle" fill="${C.navy}" font-family="${MONO}" font-size="11" font-weight="700">${esc(line)}</text>`);
-      });
+      fallbackLogos.push(`no-logo/no-monogram: ${item.name}`);
     }
+    const lines = wrap(item.name, 14);
+    const baseY = ty + 68 + (3 - lines.length) * 6;
+    lines.forEach((line, li) => {
+      parts.push(`  <text x="${cx}" y="${baseY + li * 12}" text-anchor="middle" fill="${C.navy}" font-family="${MONO}" font-size="10.5" font-weight="700">${esc(line)}</text>`);
+    });
   });
   y += cardH + OUTER;
 }
@@ -132,4 +148,4 @@ ${parts.join('\n')}
 `;
 fs.writeFileSync(path.join(ROOT, 'assets', 'stack.svg'), svg);
 console.log(`Wrote assets/stack.svg (${W}x${y})`);
-if (fallbackLogos.length) console.log('Text-only fallbacks:', fallbackLogos.join(', '));
+if (fallbackLogos.length) console.log('Unresolved icons:', fallbackLogos.join(', '));

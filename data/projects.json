@@ -1,0 +1,62 @@
+[
+  {
+    "slug": "cfone",
+    "name": "CFOne",
+    "category": "AI & AGENTS",
+    "description": "Five-agent financial analysis pipeline on AWS Bedrock with RAG over uploaded financial documents: cash-flow forecasts, risk detection, compliance tips and plain-language CFO summaries.",
+    "repo": "https://github.com/agniv-dutta/CFOne",
+    "link": "https://cfone.vercel.app",
+    "linkLabel": "Live",
+    "badge": ""
+  },
+  {
+    "slug": "wealthlens",
+    "name": "WealthLens",
+    "category": "AI & FINANCE",
+    "description": "AI portfolio mentor for Indian mutual fund investors: deterministic XIRR, overlap and tax math combined with LLM-generated guidance.",
+    "repo": "https://github.com/agniv-dutta/wealthlens-ai-mentor",
+    "link": "https://youtu.be/KceDwBIOipk",
+    "linkLabel": "Demo",
+    "badge": ""
+  },
+  {
+    "slug": "datapilot",
+    "name": "DataPilot",
+    "category": "AI & AGENTS",
+    "description": "Chat with your CSVs. An LLM agent writes SQL or pandas, runs it in a read-only sandbox and streams tables, charts and anomaly flags.",
+    "repo": "https://github.com/agniv-dutta/DataPilot",
+    "link": "https://data-pilot-three.vercel.app",
+    "linkLabel": "Live",
+    "badge": ""
+  },
+  {
+    "slug": "elasticmind",
+    "name": "ElasticMind",
+    "category": "MACHINE LEARNING",
+    "description": "LightGBM P50/P90 workload forecasting driving a predictive autoscaler with reactive fallback.",
+    "repo": "https://github.com/agniv-dutta/ElasticMind",
+    "link": "https://elastic-mind.vercel.app",
+    "linkLabel": "Live",
+    "badge": "LAB RESULTS SIMULATED"
+  },
+  {
+    "slug": "petropulse",
+    "name": "PetroPulse AI",
+    "category": "MACHINE LEARNING",
+    "description": "XGBoost + LSTM production forecasting, Isolation Forest anomaly detection and SHAP explainability for petroleum operations.",
+    "repo": "https://github.com/agniv-dutta/PetroPulseAI",
+    "link": "https://petro-pulse-ai-pink.vercel.app",
+    "linkLabel": "Live",
+    "badge": "SYNTHETIC SIMULATION DATA"
+  },
+  {
+    "slug": "nova",
+    "name": "NOVA",
+    "category": "SOFTWARE ENGINEERING",
+    "description": "Workforce risk intelligence platform with explainable scoring, role-based access control, Supabase persistence, Docker and GitHub Actions CI.",
+    "repo": "https://github.com/agniv-dutta/NOVA",
+    "link": "https://nova-brown-xi.vercel.app",
+    "linkLabel": "Live",
+    "badge": ""
+  }
+]
