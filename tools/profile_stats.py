@@ -29,6 +29,9 @@ ASSETS = Path(__file__).resolve().parent.parent / "assets"
 # the distribution for an AI/ML profile; notebooks embed large outputs.
 EXCLUDE_LANGUAGES = ["Jupyter Notebook", "HTML", "CSS", "SCSS", "Dockerfile", "Shell", "Makefile"]
 
+MIN_LANGUAGE_PCT = 1.0  # hide sub-1% noise (e.g. HCL, PowerShell, PLpgSQL)
+MAX_LANGUAGES = 6
+
 SANS = "Segoe UI, Helvetica, Arial, sans-serif"
 MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
 PALETTE = ["#FF4470", "#F6F0DE", "#8FA24B", "#2E9BFF", "#C4501F", "#A48BFF"]
@@ -148,9 +151,22 @@ def collect_data() -> tuple[int, int, int, int | None, list[tuple[str, int]], dt
                 continue
             totals[language] = totals.get(language, 0) + int(byte_count)
 
-    top = sorted(totals.items(), key=lambda kv: kv[1], reverse=True)[:6]
+    top = displayed_languages(totals)
     contributions = fetch_contributions()
     return public_repos, live_demos, followers, contributions, top, dt.date.today()
+
+
+def displayed_languages(totals: dict[str, int]) -> list[tuple[str, int]]:
+    """Top 6 languages, dropping anything below 1.0% of the displayed set.
+
+    Remaining byte counts are used directly by render_languages(), which
+    normalises their percentages to sum to 100.
+    """
+    top = sorted(totals.items(), key=lambda kv: kv[1], reverse=True)[:MAX_LANGUAGES]
+    total = sum(byte_count for _, byte_count in top)
+    if total <= 0:
+        return []
+    return [(name, b) for name, b in top if 100.0 * b / total >= MIN_LANGUAGE_PCT]
 
 
 def render_stats(public_repos: int, live_demos: int, followers: int, contributions: int | None, updated: dt.date) -> str:
@@ -193,6 +209,16 @@ def render_stats(public_repos: int, live_demos: int, followers: int, contributio
     return "\n".join(parts) + "\n"
 
 
+def round_pcts(pcts: list[float]) -> list[float]:
+    """Round to 1 decimal using largest remainders so labels sum to exactly 100.0."""
+    tenths = [int(p * 10) for p in pcts]
+    diff = 1000 - sum(tenths)
+    order = sorted(range(len(pcts)), key=lambda i: pcts[i] * 10 - tenths[i], reverse=True)
+    for i in order[:abs(diff)]:
+        tenths[i] += 1 if diff > 0 else -1
+    return [t / 10 for t in tenths]
+
+
 def render_languages(top: list[tuple[str, int]]) -> str:
     total = sum(bytes_count for _, bytes_count in top)
     bar_x, bar_y, bar_w, bar_h = 18, 34, 371, 22
@@ -206,10 +232,8 @@ def render_languages(top: list[tuple[str, int]]) -> str:
         parts.append(f'  <clipPath id="bar-clip"><rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" rx="6"/></clipPath>')
         parts.append('  <g clip-path="url(#bar-clip)">')
         offset = bar_x
-        pcts = []
+        pcts = round_pcts([100.0 * byte_count / total for _, byte_count in top])
         for i, (_, byte_count) in enumerate(top):
-            pct = 100.0 * byte_count / total
-            pcts.append(pct)
             width = (bar_x + bar_w - offset) if i == len(top) - 1 else bar_w * byte_count / total
             parts.append(f'    <rect x="{offset:.2f}" y="{bar_y}" width="{width:.2f}" height="{bar_h}" fill="{PALETTE[i]}"/>')
             offset += width
