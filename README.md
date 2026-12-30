@@ -4,7 +4,7 @@
   <a href="https://agniv-dutta-portfolio.vercel.app"><img src="https://img.shields.io/badge/PORTFOLIO-4B2FE0?style=for-the-badge" alt="Portfolio"></a>
   <a href="https://www.linkedin.com/in/agniv-dutta/"><img src="https://img.shields.io/badge/LINKEDIN-2E9BFF?style=for-the-badge" alt="LinkedIn"></a>
   <a href="mailto:agnivkdutta@gmail.com"><img src="https://img.shields.io/badge/EMAIL-FF4470?style=for-the-badge" alt="Email"></a>
-  <a href="https://drive.google.com/file/d/1nZxTu8JgVTQQDPvqh9EpjIFqa83EnWfM/view?usp=drive_link"><img src="https://img.shields.io/badge/RESUME-8FA24B?style=for-the-badge" alt="Resume"></a>
+  <a href="https://drive.google.com/file/d/1DLg3NzLhotvFqA7kAR_7N-kkrW-qsACy/view?usp=drive_link" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/RESUME-8FA24B?style=for-the-badge" alt="Resume"></a>
 </div>
 
 <p></p>
@@ -75,7 +75,10 @@
 
 <div align="center"><img src="assets/stats.svg" alt="GitHub stats" width="49%"> <img src="assets/languages.svg" alt="Most used languages" width="49%"></div>
 
-<div align="center"><img src="assets/snake.svg" alt="Animated snake eating my GitHub contribution graph" width="100%"></div>
+<div align="center">
+  <a href="https://raw.githubusercontent.com/agniv-dutta/agniv-dutta/main/assets/snake.svg" target="_blank" rel="noopener noreferrer"><img src="assets/snake.svg" alt="Animated snake eating my GitHub contribution graph" width="100%"></a>
+  <p style="font-size:12px; margin:6px 0 0;">Click the snake to open it with day-by-day contribution counts.</p>
+</div>
 
 <img src="assets/h-contact.svg" alt="Contact">
 

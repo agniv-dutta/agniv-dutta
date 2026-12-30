@@ -53,6 +53,12 @@ jobs:
           path.write_text(svg[:opening.end()] + rect + svg[opening.end():], encoding="utf-8")
           PY
 
+      # Per-day <title> tooltips (non-fatal: leaves dist/snake.svg untouched on error).
+      - name: Add per-day contribution tooltips
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 tools/snake_titles.py
+
       - name: Commit assets/snake.svg
         run: |
           if [ "$(git rev-parse --abbrev-ref HEAD)" = "HEAD" ]; then
