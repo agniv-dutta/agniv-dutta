@@ -1,9 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 407 190" width="407" height="190" role="img" aria-label="Most used languages — updates daily">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 407 190" width="407" height="190" role="img" aria-label="Most used languages">
   <rect width="407" height="190" fill="#14162B"/>
   <rect x="18" y="12" width="5" height="13" rx="2" fill="#FF4470"/>
   <text x="30" y="23" fill="#F6F0DE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="0.88">MOST USED LANGUAGES</text>
-  <rect x="18" y="34" width="371" height="22" rx="6" fill="none" stroke="#FF4470" stroke-opacity="0.4"/>
+  <clipPath id="bar-clip"><rect x="18" y="34" width="371" height="22" rx="6"/></clipPath>
+  <g clip-path="url(#bar-clip)">
+    <rect x="18.00" y="34" width="175.65" height="22" fill="#FF4470"/>
+    <rect x="193.65" y="34" width="141.14" height="22" fill="#F6F0DE"/>
+    <rect x="334.78" y="34" width="53.27" height="22" fill="#8FA24B"/>
+    <rect x="388.06" y="34" width="0.42" height="22" fill="#2E9BFF"/>
+    <rect x="388.47" y="34" width="0.38" height="22" fill="#C4501F"/>
+    <rect x="388.85" y="34" width="0.15" height="22" fill="#A48BFF"/>
+  </g>
   <text x="18" y="71" fill="#F6F0DE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">By code bytes in public, non-fork repos.</text>
   <text x="18" y="85" fill="#F6F0DE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">Excludes HTML/CSS/notebooks/config.</text>
-  <text x="203" y="132" text-anchor="middle" fill="#F6F0DE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">UPDATES DAILY</text>
+  <rect x="18" y="103" width="10" height="10" rx="2" fill="#FF4470"/>
+  <text x="34" y="112" fill="#F6F0DE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">Python</text>
+  <text x="138" y="112" fill="#FF4470" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">47.3%</text>
+  <rect x="208" y="103" width="10" height="10" rx="2" fill="#F6F0DE"/>
+  <text x="224" y="112" fill="#F6F0DE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">TypeScript</text>
+  <text x="328" y="112" fill="#FF4470" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">38.0%</text>
+  <rect x="18" y="127" width="10" height="10" rx="2" fill="#8FA24B"/>
+  <text x="34" y="136" fill="#F6F0DE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">JavaScript</text>
+  <text x="138" y="136" fill="#FF4470" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">14.4%</text>
+  <rect x="208" y="127" width="10" height="10" rx="2" fill="#2E9BFF"/>
+  <text x="224" y="136" fill="#F6F0DE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">HCL</text>
+  <text x="328" y="136" fill="#FF4470" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">0.1%</text>
+  <rect x="18" y="151" width="10" height="10" rx="2" fill="#C4501F"/>
+  <text x="34" y="160" fill="#F6F0DE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">PowerShell</text>
+  <text x="138" y="160" fill="#FF4470" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">0.1%</text>
+  <rect x="208" y="151" width="10" height="10" rx="2" fill="#A48BFF"/>
+  <text x="224" y="160" fill="#F6F0DE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">PLpgSQL</text>
+  <text x="328" y="160" fill="#FF4470" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">0.0%</text>
 </svg>
