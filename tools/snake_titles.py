@@ -90,9 +90,14 @@ def fetch_calendar() -> dict[dt.date, int]:
       }
     }
     """
+    # snk's calendar starts on the Sunday of the week ~365 days ago, so align
+    # `from` to that Sunday (GitHub otherwise starts at the exact timestamp and
+    # drops the first 1-6 days of that week).
+    start = (now - dt.timedelta(days=365)).date()
+    start -= dt.timedelta(days=(start.weekday() + 1) % 7)
     variables = {
         "login": GH_USER,
-        "from": (now - dt.timedelta(days=365)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "from": start.strftime("%Y-%m-%dT00:00:00Z"),
         "to": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
     result = request_json(f"{API}/graphql", {"query": query, "variables": variables})
