@@ -4,9 +4,9 @@
   <text x="30" y="23" fill="#F6F0DE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="0.88">MOST USED LANGUAGES</text>
   <clipPath id="bar-clip"><rect x="18" y="34" width="371" height="22" rx="6"/></clipPath>
   <g clip-path="url(#bar-clip)">
-    <rect x="18.00" y="34" width="176.10" height="22" fill="#FF4470"/>
-    <rect x="194.10" y="34" width="141.50" height="22" fill="#F6F0DE"/>
-    <rect x="335.59" y="34" width="53.41" height="22" fill="#8FA24B"/>
+    <rect x="18.00" y="34" width="176.14" height="22" fill="#FF4470"/>
+    <rect x="194.14" y="34" width="141.37" height="22" fill="#F6F0DE"/>
+    <rect x="335.51" y="34" width="53.49" height="22" fill="#8FA24B"/>
   </g>
   <text x="18" y="71" fill="#F6F0DE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">By code bytes in public, non-fork repos.</text>
   <text x="18" y="85" fill="#F6F0DE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">Excludes HTML/CSS/notebooks/config.</text>
